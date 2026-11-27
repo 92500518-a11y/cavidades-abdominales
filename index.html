@@ -3,71 +3,152 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Juego: regiones anatómicas del abdomen</title>
+  <title>Las nueve regiones abdominales</title>
   <style>
-    :root { --azul:#176b87; --fondo:#eef5f7; --texto:#243047; --borde:#d7e2e8; }
+    :root { --navy:#183a57; --blue:#287d9f; --teal:#77b8b5; --cream:#f7f3ea; --orange:#f3a66b; --ink:#24364a; --line:#cfddd9; }
     * { box-sizing:border-box; }
-    body { margin:0; padding:24px 14px; background:var(--fondo); color:var(--texto); font-family:system-ui,sans-serif; }
-    main { max-width:900px; margin:auto; padding:24px; border-radius:20px; background:white; box-shadow:0 12px 35px #24304718; }
-    h1 { margin-top:0; color:var(--azul); }
-    .nota { color:#536579; line-height:1.5; }
-    .regiones { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:20px 0; }
-    .region { min-height:78px; padding:10px; border:2px solid var(--borde); border-radius:12px; background:white; color:var(--texto); font:inherit; font-weight:700; cursor:pointer; }
-    .region:hover,.region:focus-visible,.region.seleccionada { border-color:var(--azul); background:#eaf6f8; outline:none; }
-    .panel,.quiz { margin-top:18px; padding:18px; border:1px solid var(--borde); border-radius:14px; background:#fbfdfe; }
-    .panel h3 { margin-top:0; color:var(--azul); }
-    .panel li { margin:6px 0; }
-    .opciones { display:grid; grid-template-columns:repeat(2,1fr); gap:9px; }
-    .opcion,.accion { padding:11px 14px; border:1px solid var(--borde); border-radius:10px; background:white; color:var(--texto); font:inherit; cursor:pointer; }
-    .opcion.correcta { border-color:#39925a; background:#e7f6ec; }
-    .opcion.incorrecta { border-color:#d65b4b; background:#fff0ed; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(circle at 10% 10%,#fff 0 4px,transparent 5px),linear-gradient(135deg,#edf6f3,var(--cream)); background-size:28px 28px,auto; font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .hero { padding:34px 20px 28px; text-align:center; color:white; background:linear-gradient(120deg,var(--navy),var(--blue)); border-radius:0 0 36px 36px; box-shadow:0 12px 30px #183a5729; }
+    .hero h1 { margin:0 0 8px; font-size:clamp(1.8rem,5vw,3.2rem); }
+    .hero p { max-width:620px; margin:auto; color:#d8edf2; }
+    main { width:min(1080px,calc(100% - 24px)); margin:24px auto 40px; display:grid; grid-template-columns:minmax(300px,1.1fr) minmax(280px,.9fr); gap:20px; }
+    .card { background:rgba(255,255,255,.96); border:1px solid #cfddd9d9; border-radius:24px; box-shadow:0 14px 36px #183a571a; }
+    .mapa-card { padding:18px; }
+    .mapa-card h2,.detalle h2,.quiz h2 { margin-top:0; color:var(--navy); }
+    .eje { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:8px; background:#edf5f3; border-radius:18px; }
+    .region { min-height:112px; border:2px solid transparent; border-radius:12px; padding:10px 7px; color:var(--ink); background:white; font:800 clamp(.76rem,1.6vw,1rem)/1.15 inherit; cursor:pointer; transition:.18s ease; box-shadow:inset 0 -5px 0 #77b8b51f; }
+    .region:nth-child(3n+1) { background:#fff8ed; }
+    .region:nth-child(3n+2) { background:#eef8f7; }
+    .region:hover,.region:focus-visible,.region.seleccionada { transform:translateY(-3px); border-color:var(--orange); outline:none; box-shadow:0 8px 18px #183a571f; }
+    .side { display:grid; gap:20px; align-content:start; }
+    .detalle,.quiz { padding:22px; }
+    .detalle { min-height:310px; border-top:7px solid var(--teal); }
+    .detalle h3 { margin:6px 0 12px; color:var(--blue); }
+    .detalle ul { margin:8px 0 0; padding-left:20px; }
+    .detalle li { margin:7px 0; }
+    .placeholder { color:#748697; text-align:center; margin-top:80px; }
+    .quiz { border-top:7px solid var(--orange); }
+    #marcador { color:#687d8d; font-weight:700; }
+    #pregunta { min-height:48px; font-size:1.05rem; }
+    .opciones { display:grid; gap:8px; }
+    .opcion,.accion { width:100%; border:1px solid var(--line); border-radius:11px; padding:11px; color:var(--ink); background:white; font:700 .95rem inherit; cursor:pointer; }
+    .opcion:hover { border-color:var(--teal); background:#f3faf8; }
+    .opcion.correcta { border-color:#4f9f70; background:#edf8f0; }
+    .opcion.incorrecta { border-color:#cf6a5b; background:#fff1ed; }
     .opcion:disabled { opacity:1; cursor:default; }
-    .accion { border:0; background:var(--azul); color:white; font-weight:700; }
-    .acciones { margin-top:16px; }
-    #resultado { min-height:1.5em; font-weight:650; }
-    @media(max-width:560px){ main{padding:18px 14px}.opciones{grid-template-columns:1fr}.region{min-height:70px;font-size:.88rem} }
+    .accion { margin-top:14px; border:none; color:white; background:var(--navy); }
+    .accion:disabled { background:#aeb9bf; cursor:default; }
+    #resultado { min-height:24px; font-weight:800; }
+    @media(max-width:760px) { main { grid-template-columns:1fr; } .region { min-height:88px; } }
+    @media(max-width:430px) { .hero { border-radius:0 0 22px 22px; } main { width:calc(100% - 16px); } .mapa-card,.detalle,.quiz { padding:14px; } .eje { gap:5px; } .region { min-height:78px; font-size:.68rem; } }
   </style>
 </head>
 <body>
-<main>
-  <h1>Explora las regiones del abdomen</h1>
-  <p>Selecciona una región para conocer su ubicación y los órganos que pueden proyectarse en ella.</p>
-  <p class="nota">La división clásica utiliza dos líneas medioclaviculares y dos líneas horizontales: subcostal e intertubercular.</p>
-  <h2>Mapa interactivo</h2>
-  <p class="nota">La derecha anatómica de la persona aparece a la izquierda del mapa.</p>
-  <div class="regiones" id="mapa"></div>
-  <section class="panel" id="detalle" aria-live="polite"><p>Selecciona una región del mapa.</p></section>
-  <section class="quiz">
-    <h2>Cuestionario</h2>
-    <p id="marcador"></p>
-    <p id="pregunta"></p>
-    <div class="opciones" id="opciones"></div>
-    <p id="resultado" aria-live="polite"></p>
-    <div class="acciones"><button class="accion" id="siguiente" disabled>Siguiente pregunta</button></div>
-  </section>
-</main>
-<script>
-const regiones=[
-{nombre:"Hipocondrio derecho",ubicacion:"Parte superior derecha del abdomen, debajo de las costillas.",organos:["Hígado, lóbulo derecho","Vesícula biliar","Flexura hepática y parte del colon ascendente","Parte del duodeno","Polo superior del riñón derecho","Suprarrenal derecha"],pista:"Aquí se ubican la vesícula biliar y gran parte del lóbulo derecho del hígado."},
-{nombre:"Epigastrio",ubicacion:"Parte superior y central del abdomen.",organos:["Estómago","Parte del hígado","Páncreas","Duodeno","Parte del esófago abdominal","Aorta abdominal"],pista:"Es la región superior central donde se proyectan el estómago y el páncreas."},
-{nombre:"Hipocondrio izquierdo",ubicacion:"Parte superior izquierda del abdomen, debajo de las costillas.",organos:["Bazo","Fondo y cuerpo del estómago","Cola del páncreas","Flexura esplénica","Parte del colon transverso","Riñón y suprarrenal izquierdos"],pista:"El bazo y la flexura esplénica del colon se relacionan con esta región."},
-{nombre:"Flanco derecho",ubicacion:"Parte media derecha del abdomen.",organos:["Riñón derecho","Colon ascendente","Asas del intestino delgado","Uréter derecho"],pista:"En esta región se encuentra gran parte del colon ascendente."},
-{nombre:"Región umbilical",ubicacion:"Parte central del abdomen, alrededor del ombligo.",organos:["Yeyuno e íleon","Parte del duodeno","Colon transverso","Aorta abdominal","Parte del páncreas"],pista:"Rodea el ombligo y contiene asas del yeyuno y del íleon."},
-{nombre:"Flanco izquierdo",ubicacion:"Parte media izquierda del abdomen.",organos:["Riñón izquierdo","Colon descendente","Asas del intestino delgado","Uréter izquierdo"],pista:"En esta región se encuentra gran parte del colon descendente."},
-{nombre:"Fosa ilíaca derecha",ubicacion:"Parte inferior derecha del abdomen.",organos:["Ciego","Apéndice vermiforme","Porción terminal del íleon","Uréter derecho distal","Ovario y trompa derechos"],pista:"El ciego y el apéndice vermiforme se relacionan con esta región.",clinica:"El dolor puede indicar apendicitis. El punto de McBurney es una referencia situada aquí."},
-{nombre:"Hipogastrio",ubicacion:"Parte inferior y central del abdomen.",organos:["Vejiga urinaria","Útero","Intestino delgado","Colon sigmoide","Porción superior del recto","Próstata"],pista:"La vejiga llena puede proyectarse en esta región inferior y central.",clinica:"El dolor puede relacionarse con infecciones urinarias, retención, alteraciones uterinas o intestinales."},
-{nombre:"Fosa ilíaca izquierda",ubicacion:"Parte inferior izquierda del abdomen.",organos:["Colon sigmoide","Porción inferior del colon descendente","Asas del intestino delgado","Uréter izquierdo distal","Ovario y trompa izquierdos"],pista:"El colon sigmoide y la porción inferior del colon descendente se relacionan con esta región."}
-];
-const mapa=document.querySelector("#mapa"),detalle=document.querySelector("#detalle"),pregunta=document.querySelector("#pregunta"),opciones=document.querySelector("#opciones"),resultado=document.querySelector("#resultado"),marcador=document.querySelector("#marcador"),siguiente=document.querySelector("#siguiente");
-let ronda=[],indice=0,puntos=0,respondida=false;
-function mostrarDetalle(r){detalle.innerHTML=`<h3>${r.nombre}</h3><p><strong>Ubicación:</strong> ${r.ubicacion}</p><p><strong>Órganos:</strong></p><ul>${r.organos.map(o=>`<li>${o}</li>`).join("")}</ul>${r.clinica?`<p><strong>Importancia clínica:</strong> ${r.clinica}</p>`:""}`}
-regiones.forEach(r=>{const b=document.createElement("button");b.className="region";b.textContent=r.nombre;b.onclick=()=>{document.querySelectorAll(".region").forEach(x=>x.classList.remove("seleccionada"));b.classList.add("seleccionada");mostrarDetalle(r)};mapa.append(b)});
-const mezclar=a=>[...a].sort(()=>Math.random()-0.5);
-function mostrarPregunta(){respondida=false;resultado.textContent="";siguiente.disabled=true;const r=ronda[indice];marcador.textContent=`Pregunta ${indice+1} de ${ronda.length} · Puntos: ${puntos}`;pregunta.textContent=`¿A qué región corresponde? ${r.pista}`;opciones.replaceChildren();const distractores=mezclar(regiones.filter(x=>x!==r)).slice(0,3),respuestas=mezclar([r,...distractores]);respuestas.forEach(x=>{const b=document.createElement("button");b.className="opcion";b.textContent=x.nombre;b.onclick=()=>comprobar(b,r);opciones.append(b)})}
-function comprobar(b,r){if(respondida)return;respondida=true;[...opciones.children].forEach(x=>{x.disabled=true;if(x.textContent===r.nombre)x.classList.add("correcta")});if(b.textContent===r.nombre){puntos++;resultado.textContent="¡Correcto!"}else{b.classList.add("incorrecta");resultado.textContent=`Respuesta correcta: ${r.nombre}.`}marcador.textContent=`Pregunta ${indice+1} de ${ronda.length} · Puntos: ${puntos}`;siguiente.disabled=false;siguiente.textContent=indice===ronda.length-1?"Ver resultado":"Siguiente pregunta"}
-function iniciarJuego(){ronda=mezclar(regiones);indice=0;puntos=0;siguiente.onclick=mostrarSiguiente;mostrarPregunta()}
-function mostrarSiguiente(){if(indice<ronda.length-1){indice++;mostrarPregunta()}else{pregunta.textContent=`¡Juego terminado! Obtuviste ${puntos} de ${ronda.length} puntos.`;opciones.replaceChildren();resultado.textContent=puntos>=7?"¡Excelente trabajo!":"Repasa el mapa y vuelve a intentarlo.";marcador.textContent="Puntuación final";siguiente.textContent="Jugar de nuevo";siguiente.onclick=iniciarJuego}}
-iniciarJuego();
-</script>
+  <header class="hero">
+    <h1>Las nueve regiones abdominales</h1>
+    <p>Explora el mapa anatómico y comprueba cuánto sabes con el cuestionario interactivo.</p>
+  </header>
+  <main>
+    <section class="card mapa-card">
+      <h2>Mapa interactivo</h2>
+      <p>Haz clic sobre una región para ver sus órganos principales.</p>
+      <div class="eje" id="mapa" aria-label="Mapa de las nueve regiones abdominales"></div>
+    </section>
+    <div class="side">
+      <section class="card detalle" id="detalle" aria-live="polite">
+        <h2>Información anatómica</h2>
+        <p class="placeholder">Selecciona una región del mapa.</p>
+      </section>
+      <section class="card quiz">
+        <h2>Cuestionario</h2>
+        <p id="marcador"></p>
+        <p id="pregunta"></p>
+        <div class="opciones" id="opciones"></div>
+        <p id="resultado" aria-live="polite"></p>
+        <button class="accion" id="siguiente" disabled>Siguiente pregunta</button>
+      </section>
+    </div>
+  </main>
+  <script>
+    const regiones=[
+      {nombre:"Hipocondrio derecho",ubicacion:"Parte superior derecha del abdomen, debajo de las costillas.",organos:["Hígado: lóbulo derecho","Vesícula biliar","Flexura hepática del colon","Parte del riñón derecho"]},
+      {nombre:"Epigastrio",ubicacion:"Parte superior y central del abdomen.",organos:["Estómago","Parte del hígado","Páncreas","Duodeno","Aorta abdominal"]},
+      {nombre:"Hipocondrio izquierdo",ubicacion:"Parte superior izquierda del abdomen, debajo de las costillas.",organos:["Bazo","Fondo y cuerpo del estómago","Cola del páncreas","Flexura esplénica del colon"]},
+      {nombre:"Flanco derecho",ubicacion:"Zona media derecha del abdomen.",organos:["Riñón derecho","Colon ascendente","Intestino delgado","Uréter derecho"]},
+      {nombre:"Región umbilical",ubicacion:"Parte central del abdomen, alrededor del ombligo.",organos:["Yeyuno e íleon","Colon transverso","Parte del duodeno","Aorta abdominal"]},
+      {nombre:"Flanco izquierdo",ubicacion:"Zona media izquierda del abdomen.",organos:["Riñón izquierdo","Colon descendente","Intestino delgado","Uréter izquierdo"]},
+      {nombre:"Fosa ilíaca derecha",ubicacion:"Parte inferior derecha del abdomen.",organos:["Ciego","Apéndice vermiforme","Íleon terminal","Uréter derecho distal"]},
+      {nombre:"Hipogastrio",ubicacion:"Parte inferior y central del abdomen.",organos:["Vejiga","Útero","Colon sigmoide","Porción superior del recto","Próstata"]},
+      {nombre:"Fosa ilíaca izquierda",ubicacion:"Parte inferior izquierda del abdomen.",organos:["Colon sigmoide","Colon descendente distal","Intestino delgado","Uréter izquierdo distal"]}
+    ];
+    const mapa=document.querySelector("#mapa"),detalle=document.querySelector("#detalle"),marcador=document.querySelector("#marcador"),pregunta=document.querySelector("#pregunta"),opciones=document.querySelector("#opciones"),resultado=document.querySelector("#resultado"),siguiente=document.querySelector("#siguiente");
+    let ronda=[],indice=0,puntos=0,respondida=false;
+
+    regiones.forEach(region=>{
+      const boton=document.createElement("button");
+      boton.className="region";
+      boton.textContent=region.nombre;
+      boton.onclick=()=>{
+        document.querySelectorAll(".region").forEach(b=>b.classList.remove("seleccionada"));
+        boton.classList.add("seleccionada");
+        detalle.innerHTML=`<h2>Información anatómica</h2><h3>${region.nombre}</h3><p><strong>Ubicación:</strong> ${region.ubicacion}</p><p><strong>Órganos principales:</strong></p><ul>${region.organos.map(o=>`<li>${o}</li>`).join("")}</ul>`;
+      };
+      mapa.appendChild(boton);
+    });
+
+    const mezclar=array=>[...array].sort(()=>Math.random()-0.5);
+
+    function mostrarPregunta(){
+      respondida=false;
+      resultado.textContent="";
+      siguiente.disabled=true;
+      const region=ronda[indice];
+      marcador.textContent=`Pregunta ${indice+1} de ${ronda.length} · Puntos: ${puntos}`;
+      const organo=region.organos[Math.floor(Math.random()*region.organos.length)].replace(/:.*/,"");
+      pregunta.textContent=`¿Qué región contiene principalmente a ${organo}?`;
+      opciones.innerHTML="";
+      let respuestas=mezclar(regiones).filter(r=>r.nombre!==region.nombre).slice(0,3);
+      respuestas.push(region);
+      respuestas=mezclar(respuestas);
+      respuestas.forEach(r=>{
+        const boton=document.createElement("button");
+        boton.className="opcion";
+        boton.textContent=r.nombre;
+        boton.onclick=()=>comprobar(boton,region);
+        opciones.appendChild(boton);
+      });
+    }
+
+    function comprobar(boton,regionCorrecta){
+      if(respondida)return;
+      respondida=true;
+      [...opciones.children].forEach(opcion=>{
+        opcion.disabled=true;
+        if(opcion.textContent===regionCorrecta.nombre)opcion.classList.add("correcta");
+      });
+      if(boton.textContent===regionCorrecta.nombre){puntos++;resultado.textContent="¡Correcto!";}else{boton.classList.add("incorrecta");resultado.textContent=`Respuesta correcta: ${regionCorrecta.nombre}`;}
+      marcador.textContent=`Pregunta ${indice+1} de ${ronda.length} · Puntos: ${puntos}`;
+      siguiente.disabled=false;
+    }
+
+    function siguientePregunta(){
+      if(indice<ronda.length-1){indice++;mostrarPregunta();}else{
+        pregunta.textContent=`¡Juego terminado! Obtuviste ${puntos} de ${ronda.length} puntos.`;
+        opciones.innerHTML="";
+        resultado.textContent=puntos>=7?"¡Excelente trabajo!":"Puedes repetir el cuestionario para practicar.";
+        siguiente.textContent="Jugar de nuevo";
+        siguiente.disabled=false;
+        siguiente.onclick=iniciarJuego;
+      }
+    }
+
+    function iniciarJuego(){
+      ronda=mezclar(regiones);indice=0;puntos=0;
+      siguiente.textContent="Siguiente pregunta";
+      siguiente.onclick=siguientePregunta;
+      mostrarPregunta();
+    }
+    iniciarJuego();
+  </script>
 </body>
 </html>
